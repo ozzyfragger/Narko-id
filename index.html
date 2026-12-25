@@ -1,0 +1,1914 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tadabbur ID — Belajar Arti Al-Qur'an Offline</title>
+  <meta name="theme-color" content="#145a3a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <style>
+    :root {
+      --bg: #f6f3ed;
+      --surface: #ffffff;
+      --surface-alt: #efebe2;
+      --border: #e3ddd0;
+      --text: #1e2421;
+      --text-muted: #5c6660;
+      --primary: #145a3a;
+      --primary-hover: #0e442c;
+      --primary-soft: #e4f3eb;
+      --primary-ring: rgba(20, 90, 58, 0.22);
+      --accent: #b4842f;
+      --danger: #b42318;
+      --shadow: 0 8px 24px rgba(15, 23, 18, 0.07);
+      --radius: 16px;
+      --verse-size: 1.18rem;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f1512;
+      --surface: #17201c;
+      --surface-alt: #1f2b25;
+      --border: #2b3a33;
+      --text: #ecf2ee;
+      --text-muted: #98a9a0;
+      --primary: #34a871;
+      --primary-hover: #2c9161;
+      --primary-soft: #1a3327;
+      --primary-ring: rgba(52, 168, 113, 0.28);
+      --accent: #d9a94e;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.6;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    button, select, input {
+      font: inherit;
+      color: inherit;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.7rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .brand-text p {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-shrink: 0;
+    }
+
+    .icon-btn, .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 0.45rem 0.7rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .icon-btn {
+      padding: 0.48rem;
+    }
+
+    .icon-btn:hover, .pill-btn:hover {
+      background: var(--surface-alt);
+    }
+
+    .pill-btn.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .pill-btn.primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    /* Layout */
+    .app-shell {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      min-height: 0;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      border-right: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 61px - 108px);
+      position: sticky;
+      top: 61px;
+    }
+
+    .sidebar-head {
+      padding: 0.85rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 0.7rem;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 0.52rem 0.75rem 0.52rem 2.2rem;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 10px;
+      font-size: 0.86rem;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-ring);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-alt);
+      padding: 0.2rem;
+      border-radius: 10px;
+      gap: 0.2rem;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 0.38rem 0.5rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .sidebar-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.55rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .surah-item {
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 12px;
+      padding: 0.65rem 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .surah-item:hover {
+      background: var(--surface-alt);
+    }
+
+    .surah-item.active {
+      background: var(--primary-soft);
+      border-color: var(--primary-ring);
+    }
+
+    .surah-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .surah-item.active .surah-num {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .surah-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .surah-meta .title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .surah-meta .sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bookmark-item {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 0.65rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .bookmark-item:hover {
+      border-color: var(--primary);
+    }
+
+    .bookmark-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .bookmark-snippet {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Main content */
+    .reader {
+      padding: 1.25rem 1.4rem 8.5rem;
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .status-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.7rem 0.95rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+      margin-right: 0.45rem;
+    }
+
+    .surah-hero {
+      background: linear-gradient(135deg, var(--primary) 0%, #0d3f28 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 1.4rem 1.5rem;
+      margin-bottom: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    [data-theme="dark"] .surah-hero {
+      background: linear-gradient(135deg, #1b5c3e 0%, #103222 100%);
+    }
+
+    .surah-hero h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .surah-hero .meaning {
+      font-size: 0.95rem;
+      opacity: 0.9;
+      margin-top: 0.1rem;
+    }
+
+    .surah-hero .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.65rem;
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.16);
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 500;
+    }
+
+    .reader-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    .font-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .verse-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .verse-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.25rem;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      scroll-margin-top: 90px;
+    }
+
+    .verse-card.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 3px var(--primary-ring);
+    }
+
+    .verse-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.6rem;
+    }
+
+    .verse-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--surface-alt);
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .verse-card.active .verse-badge {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .verse-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .verse-actions button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .verse-actions button:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .verse-actions button.bookmarked {
+      color: var(--accent);
+    }
+
+    .verse-text {
+      font-size: var(--verse-size);
+      line-height: 1.75;
+      color: var(--text);
+      font-weight: 450;
+      letter-spacing: -0.005em;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.2rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Bottom Audio Player */
+    .player-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.08);
+      padding: 0.65rem 1rem 0.85rem;
+    }
+
+    .player-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .progress-track {
+      height: 4px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+
+    .player-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .now-playing {
+      min-width: 150px;
+      flex: 1;
+    }
+
+    .now-playing .np-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .now-playing .np-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .transport {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .ctrl-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .ctrl-btn:hover {
+      background: var(--surface-alt);
+    }
+
+    .ctrl-btn.play-main {
+      width: 46px;
+      height: 46px;
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .ctrl-btn.play-main:hover {
+      background: var(--primary-hover);
+    }
+
+    .player-extras {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex: 1;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .mini-select {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 0.34rem 0.45rem;
+      font-size: 0.78rem;
+      max-width: 150px;
+    }
+
+    .loop-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 0.34rem 0.55rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .loop-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 72px;
+      right: 16px;
+      z-index: 80;
+      background: #1e2421;
+      color: #fff;
+      padding: 0.6rem 0.95rem;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(-8px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      max-width: 320px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(0, 0, 0, 0.48);
+      display: none;
+      place-items: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 480px;
+      padding: 1.35rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .modal h3 {
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .modal p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .import-box {
+      border: 1.5px dashed var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      background: var(--bg);
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+    }
+
+    /* Drawer backdrop on mobile */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 48;
+      background: rgba(0, 0, 0, 0.45);
+    }
+
+    @media (max-width: 860px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 86%;
+        max-width: 320px;
+        height: 100%;
+        z-index: 55;
+        transform: translateX(-105%);
+        transition: transform 0.22s ease;
+        box-shadow: var(--shadow);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .drawer-backdrop.open {
+        display: block;
+      }
+
+      .reader {
+        padding: 1rem 0.9rem 10.5rem;
+      }
+
+      .surah-hero {
+        padding: 1.15rem 1.2rem;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .player-extras {
+        justify-content: space-between;
+        width: 100%;
+      }
+
+      .hide-mobile {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <button class="icon-btn menu-toggle" id="menuToggleBtn" title="Daftar Surat" aria-label="Buka daftar surat">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      </div>
+      <div class="brand-text">
+        <h1>Tadabbur ID</h1>
+        <p id="sourceSubtitle">Offline • 4 surat bawaan</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="pill-btn" id="openImportBtn" title="Impor folder data/ atau file JSON">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span class="hide-mobile">Impor JSON</span>
+      </button>
+      <button class="icon-btn" id="themeToggleBtn" title="Ganti tema terang/gelap" aria-label="Ganti tema">
+        <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-head">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="searchInput" placeholder="Cari surat atau arti..." />
+        </div>
+        <div class="tabs">
+          <button class="tab-btn active" id="tabSurah">Surat (<span id="surahCount">4</span>)</button>
+          <button class="tab-btn" id="tabBookmark">Bookmark (<span id="bookmarkCount">0</span>)</button>
+        </div>
+      </div>
+      <div class="sidebar-list" id="sidebarList"></div>
+    </aside>
+
+    <main class="reader">
+      <div class="status-banner" id="statusBanner">
+        <span><span class="status-dot"></span><span id="statusText">Mode pratinjau offline: Al-Fatihah, Al-Ikhlas, Al-Falaq & An-Nas siap diputar. Impor folder <strong>data/</strong> untuk 114 surat lengkap.</span></span>
+        <button class="pill-btn" id="bannerImportBtn" style="flex-shrink:0;">Pilih Data</button>
+      </div>
+
+      <section class="surah-hero" id="surahHero">
+        <div>
+          <h2 id="heroName">Al-Fatihah</h2>
+          <div class="meaning" id="heroMeaning">Pembukaan</div>
+          <div class="chips">
+            <span class="chip" id="heroNumber">Surat ke-1</span>
+            <span class="chip" id="heroType">Makkiyah</span>
+            <span class="chip" id="heroTotal">7 Ayat</span>
+          </div>
+        </div>
+        <button class="pill-btn primary" id="heroPlayBtn" style="background:#fff;color:#145a3a;border-color:#fff;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Putar Surat
+        </button>
+      </section>
+
+      <div class="reader-toolbar">
+        <div style="font-size:0.84rem;color:var(--text-muted);" id="readerHint">
+          Klik ayat mana saja untuk mulai memutar arti Bahasa Indonesia.
+        </div>
+        <div class="font-controls">
+          <button class="pill-btn" id="fontDownBtn" title="Perkecil teks">A-</button>
+          <button class="pill-btn" id="fontUpBtn" title="Perbesar teks">A+</button>
+        </div>
+      </div>
+
+      <div class="verse-list" id="verseList"></div>
+    </main>
+  </div>
+
+  <footer class="player-bar">
+    <div class="player-inner">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="player-row">
+        <div class="now-playing">
+          <div class="np-title" id="npTitle">Al-Fatihah</div>
+          <div class="np-sub" id="npSub">Ayat 1 dari 7 • Siap diputar</div>
+        </div>
+        <div class="transport">
+          <button class="ctrl-btn" id="prevBtn" title="Ayat sebelumnya" aria-label="Ayat sebelumnya">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2"/></svg>
+          </button>
+          <button class="ctrl-btn play-main" id="playPauseBtn" title="Putar / Jeda" aria-label="Putar atau jeda">
+            <svg id="playIcon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+          </button>
+          <button class="ctrl-btn" id="nextBtn" title="Ayat berikutnya" aria-label="Ayat berikutnya">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2"/></svg>
+          </button>
+          <button class="ctrl-btn" id="stopBtn" title="Hentikan" aria-label="Hentikan">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+          </button>
+        </div>
+        <div class="player-extras">
+          <button class="loop-btn" id="loopBtn" title="Mode pengulangan">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            <span id="loopLabel">Ulang: Off</span>
+          </button>
+          <select class="mini-select" id="speedSelect" title="Kecepatan suara">
+            <option value="0.75">0.75x</option>
+            <option value="0.9">0.9x</option>
+            <option value="1" selected>1.0x</option>
+            <option value="1.15">1.15x</option>
+            <option value="1.3">1.3x</option>
+            <option value="1.5">1.5x</option>
+          </select>
+          <select class="mini-select" id="pitchSelect" title="Atur nada suara">
+            <option value="0.8">Nada: Berat</option>
+            <option value="0.9">Nada: Tenang</option>
+            <option value="1" selected>Nada: Normal</option>
+            <option value="1.12">Nada: Ringan</option>
+            <option value="1.25">Nada: Cerah</option>
+          </select>
+          <select class="mini-select" id="voiceSelect" title="Pilih suara perangkat">
+            <option value="">Suara ID (Auto)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Import Modal -->
+  <div class="modal-backdrop" id="importModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+      <h3 id="importTitle">Muat Data 114 Surat Offline</h3>
+      <p>Pilih folder <strong>data</strong> (atau folder <strong>surah</strong>) yang sudah kamu unduh dari <strong>penggguna/QuranJSON</strong>. Aplikasi akan membaca teks terjemahan Bahasa Indonesia saja—langsung di browser tanpa internet.</p>
+      <div class="import-box">
+        <label class="pill-btn primary" style="justify-content:center;">
+          Pilih Folder data/ atau surah/
+          <input type="file" id="folderInput" webkitdirectory directory multiple accept=".json" hidden />
+        </label>
+        <label class="pill-btn" style="justify-content:center;">
+          Atau Pilih Beberapa File .json
+          <input type="file" id="fileInput" multiple accept=".json" hidden />
+        </label>
+        <div style="font-size:0.75rem;color:var(--text-muted);text-align:center;">
+          Mendukung format <code>penggguna/QuranJSON</code>, <code>rioastamal/quran-json</code>, <code>eQuran.id v2</code>, & format kustom.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="pill-btn" id="closeImportBtn">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Data bawaan 100% offline agar langsung bisa diuji sebelum impor 114 surat
+      const BUILTIN_SURAHS = [
+        {
+          id: 1,
+          name: 'Al-Fatihah',
+          meaning: 'Pembukaan',
+          type: 'Makkiyah',
+          totalAyahs: 7,
+          ayahs: [
+            { number: 1, text: 'Dengan nama Allah Yang Maha Pengasih lagi Maha Penyayang.' },
+            { number: 2, text: 'Segala puji bagi Allah, Tuhan semesta alam,' },
+            { number: 3, text: 'Yang Maha Pengasih lagi Maha Penyayang,' },
+            { number: 4, text: 'Pemilik hari pembalasan.' },
+            { number: 5, text: 'Hanya kepada Engkaulah kami menyembah dan hanya kepada Engkaulah kami memohon pertolongan.' },
+            { number: 6, text: 'Tunjukilah kami jalan yang lurus,' },
+            { number: 7, text: '(yaitu) jalan orang-orang yang telah Engkau beri nikmat kepadanya; bukan (jalan) mereka yang dimurkai, dan bukan (pula jalan) mereka yang sesat.' }
+          ]
+        },
+        {
+          id: 112,
+          name: 'Al-Ikhlas',
+          meaning: 'Ikhlas / Kemurnian Keesaan Allah',
+          type: 'Makkiyah',
+          totalAyahs: 4,
+          ayahs: [
+            { number: 1, text: 'Katakanlah (Muhammad), "Dialah Allah, Yang Maha Esa.' },
+            { number: 2, text: 'Allah tempat meminta segala sesuatu.' },
+            { number: 3, text: '(Allah) tidak beranak dan tidak pula diperanakkan.' },
+            { number: 4, text: 'Dan tidak ada sesuatu yang setara dengan Dia."' }
+          ]
+        },
+        {
+          id: 113,
+          name: 'Al-Falaq',
+          meaning: 'Waktu Subuh',
+          type: 'Makkiyah',
+          totalAyahs: 5,
+          ayahs: [
+            { number: 1, text: 'Katakanlah, "Aku berlindung kepada Tuhan yang menguasai subuh (fajar),' },
+            { number: 2, text: 'dari kejahatan (makhluk yang) Dia ciptakan,' },
+            { number: 3, text: 'dan dari kejahatan malam apabila telah gelap gulita,' },
+            { number: 4, text: 'dan dari kejahatan (perempuan-perempuan) penyihir yang meniup pada buhul-buhul (talinya),' },
+            { number: 5, text: 'dan dari kejahatan orang yang dengki apabila dia dengki."' }
+          ]
+        },
+        {
+          id: 114,
+          name: 'An-Nas',
+          meaning: 'Manusia',
+          type: 'Makkiyah',
+          totalAyahs: 6,
+          ayahs: [
+            { number: 1, text: 'Katakanlah, "Aku berlindung kepada Tuhannya manusia,' },
+            { number: 2, text: 'Raja manusia,' },
+            { number: 3, text: 'Sembahan manusia,' },
+            { number: 4, text: 'dari kejahatan (bisikan) setan yang bersembunyi,' },
+            { number: 5, text: 'yang membisikkan (kejahatan) ke dalam dada manusia,' },
+            { number: 6, text: 'dari (golongan) jin dan manusia."' }
+          ]
+        }
+      ];
+
+      const STORAGE_KEY = 'tadabbur_id_state_v1';
+      const state = {
+        surahs: BUILTIN_SURAHS.slice(),
+        surahMap: new Map(BUILTIN_SURAHS.map((s) => [s.id, s])),
+        activeSurahId: 1,
+        activeAyahIndex: 0,
+        isPlaying: false,
+        isPaused: false,
+        loopMode: 'next_surah', // 'next_surah' | 'surah' | 'ayah' | 'off'
+        speed: 1,
+        pitch: 1,
+        voiceURI: '',
+        fontSize: 1.18,
+        theme: 'light',
+        sidebarTab: 'surah',
+        searchQuery: '',
+        bookmarks: [],
+        sourceMode: 'builtin' // 'builtin' | 'imported' | 'local'
+      };
+
+      const el = {
+        sourceSubtitle: document.getElementById('sourceSubtitle'),
+        statusBanner: document.getElementById('statusBanner'),
+        statusText: document.getElementById('statusText'),
+        sidebar: document.getElementById('sidebar'),
+        drawerBackdrop: document.getElementById('drawerBackdrop'),
+        menuToggleBtn: document.getElementById('menuToggleBtn'),
+        searchInput: document.getElementById('searchInput'),
+        tabSurah: document.getElementById('tabSurah'),
+        tabBookmark: document.getElementById('tabBookmark'),
+        surahCount: document.getElementById('surahCount'),
+        bookmarkCount: document.getElementById('bookmarkCount'),
+        sidebarList: document.getElementById('sidebarList'),
+        heroName: document.getElementById('heroName'),
+        heroMeaning: document.getElementById('heroMeaning'),
+        heroNumber: document.getElementById('heroNumber'),
+        heroType: document.getElementById('heroType'),
+        heroTotal: document.getElementById('heroTotal'),
+        heroPlayBtn: document.getElementById('heroPlayBtn'),
+        verseList: document.getElementById('verseList'),
+        fontDownBtn: document.getElementById('fontDownBtn'),
+        fontUpBtn: document.getElementById('fontUpBtn'),
+        progressFill: document.getElementById('progressFill'),
+        npTitle: document.getElementById('npTitle'),
+        npSub: document.getElementById('npSub'),
+        prevBtn: document.getElementById('prevBtn'),
+        playPauseBtn: document.getElementById('playPauseBtn'),
+        playIcon: document.getElementById('playIcon'),
+        nextBtn: document.getElementById('nextBtn'),
+        stopBtn: document.getElementById('stopBtn'),
+        loopBtn: document.getElementById('loopBtn'),
+        loopLabel: document.getElementById('loopLabel'),
+        speedSelect: document.getElementById('speedSelect'),
+        pitchSelect: document.getElementById('pitchSelect'),
+        voiceSelect: document.getElementById('voiceSelect'),
+        themeToggleBtn: document.getElementById('themeToggleBtn'),
+        themeIcon: document.getElementById('themeIcon'),
+        openImportBtn: document.getElementById('openImportBtn'),
+        bannerImportBtn: document.getElementById('bannerImportBtn'),
+        importModal: document.getElementById('importModal'),
+        closeImportBtn: document.getElementById('closeImportBtn'),
+        folderInput: document.getElementById('folderInput'),
+        fileInput: document.getElementById('fileInput'),
+        toast: document.getElementById('toast')
+      };
+
+      let toastTimer = null;
+      let speechSession = 0;
+
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2600);
+      }
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            theme: state.theme,
+            fontSize: state.fontSize,
+            speed: state.speed,
+            loopMode: state.loopMode,
+            pitch: state.pitch,
+            voiceURI: state.voiceURI,
+            bookmarks: state.bookmarks,
+            activeSurahId: state.activeSurahId,
+            activeAyahIndex: state.activeAyahIndex
+          }));
+        } catch (err) {
+          // Abaikan jika penyimpanan dibatasi browser
+        }
+      }
+
+      function loadPrefs() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (saved.theme === 'dark' || saved.theme === 'light') state.theme = saved.theme;
+          if (typeof saved.fontSize === 'number') state.fontSize = Math.min(1.65, Math.max(0.95, saved.fontSize));
+          if (typeof saved.speed === 'number') state.speed = saved.speed;
+          if (['next_surah', 'surah', 'ayah', 'off'].includes(saved.loopMode)) state.loopMode = saved.loopMode;
+          if (typeof saved.pitch === 'number') state.pitch = saved.pitch;
+          if (typeof saved.voiceURI === 'string') state.voiceURI = saved.voiceURI;
+          if (Array.isArray(saved.bookmarks)) state.bookmarks = saved.bookmarks;
+          if (saved.activeSurahId && state.surahMap.has(saved.activeSurahId)) {
+            state.activeSurahId = saved.activeSurahId;
+            state.activeAyahIndex = Math.max(0, saved.activeAyahIndex || 0);
+          }
+        } catch (err) {
+          // Abaikan
+        }
+      }
+
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        if (state.theme === 'dark') {
+          el.themeIcon.innerHTML = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+        } else {
+          el.themeIcon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+        }
+      }
+
+      function applyFontSize() {
+        document.documentElement.style.setProperty('--verse-size', state.fontSize.toFixed(2) + 'rem');
+      }
+
+      function cleanTtsText(text) {
+        return String(text || '')
+          .replace(/\s*\(\d+\)\s*/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function getActiveSurah() {
+        return state.surahMap.get(state.activeSurahId) || state.surahs[0];
+      }
+
+      function isBookmarked(surahId, ayahNum) {
+        return state.bookmarks.some((b) => b.surahId === surahId && b.ayahNumber === ayahNum);
+      }
+
+      function toggleBookmark(surahId, ayahNum, text) {
+        const idx = state.bookmarks.findIndex((b) => b.surahId === surahId && b.ayahNumber === ayahNum);
+        const surah = state.surahMap.get(surahId);
+        if (idx >= 0) {
+          state.bookmarks.splice(idx, 1);
+          showToast('Bookmark dihapus');
+        } else {
+          state.bookmarks.unshift({
+            surahId,
+            surahName: surah ? surah.name : 'Surat ' + surahId,
+            ayahNumber: ayahNum,
+            text
+          });
+          showToast('Disimpan ke bookmark');
+        }
+        savePrefs();
+        renderSidebar();
+        renderVerses();
+      }
+
+      function normalizeSurahData(raw, fallbackId) {
+        if (!raw || typeof raw !== 'object') return null;
+
+        // Format eQuran.id v2 wrapper
+        if (raw.data && !Array.isArray(raw.data) && raw.data.ayat) {
+          const d = raw.data;
+          return {
+            id: Number(d.nomor) || fallbackId,
+            name: d.namaLatin || ('Surat ' + (d.nomor || fallbackId)),
+            meaning: d.arti || '',
+            type: d.tempatTurun || '',
+            totalAyahs: Number(d.jumlahAyat) || d.ayat.length,
+            ayahs: d.ayat.map((a, i) => ({
+              number: Number(a.nomorAyat) || (i + 1),
+              text: String(a.teksIndonesia || '').trim()
+            })).filter((a) => a.text)
+          };
+        }
+
+        // Format penggguna/QuranJSON: { number_of_surah, name, name_translations: { id }, verses: [{ number, translation_id }] }
+        if (Array.isArray(raw.verses)) {
+          const id = Number(raw.number_of_surah || raw.number || fallbackId);
+          return {
+            id,
+            name: raw.name || ('Surat ' + id),
+            meaning: (raw.name_translations && raw.name_translations.id) || raw.meaning_id || '',
+            type: raw.type || raw.place || '',
+            totalAyahs: Number(raw.number_of_ayah || raw.verses.length),
+            ayahs: raw.verses.map((v, i) => ({
+              number: Number(v.number) || (i + 1),
+              text: String(v.translation_id || v.text_id || v.translation || '').trim()
+            })).filter((a) => a.text)
+          };
+        }
+
+        // Format kustom: { id, name, ayahs: [{ number, text_id, tts_text }] }
+        if (Array.isArray(raw.ayahs)) {
+          const id = Number(raw.id || fallbackId);
+          return {
+            id,
+            name: raw.name || ('Surat ' + id),
+            meaning: raw.meaning_id || raw.meaning || '',
+            type: raw.type || raw.revelation || '',
+            totalAyahs: Number(raw.total_ayahs || raw.ayahs.length),
+            ayahs: raw.ayahs.map((a, i) => ({
+              number: Number(a.number) || (i + 1),
+              text: String(a.text_id || a.text || a.tts_text || '').trim()
+            })).filter((a) => a.text)
+          };
+        }
+
+        // Format rioastamal/quran-json: { "1": { number, name_latin, translations: { id: { name, text: { "1": "..." } } } } }
+        const keys = Object.keys(raw);
+        if (keys.length === 1 && raw[keys[0]] && raw[keys[0]].translations && raw[keys[0]].translations.id) {
+          const d = raw[keys[0]];
+          const idMap = d.translations.id.text || {};
+          const ayahs = Object.keys(idMap)
+            .sort((a, b) => Number(a) - Number(b))
+            .map((k) => ({ number: Number(k), text: String(idMap[k] || '').trim() }))
+            .filter((a) => a.text);
+          const id = Number(d.number || keys[0] || fallbackId);
+          return {
+            id,
+            name: d.name_latin || ('Surat ' + id),
+            meaning: d.translations.id.name || '',
+            type: '',
+            totalAyahs: Number(d.number_of_ayah || ayahs.length),
+            ayahs
+          };
+        }
+
+        return null;
+      }
+
+      function readFileText(file) {
+        if (file && typeof file.text === 'function') {
+          return file.text();
+        }
+        return new Promise((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = () => resolve(String(r.result || ''));
+          r.onerror = () => reject(r.error);
+          r.readAsText(file);
+        });
+      }
+
+      async function handleImportedFiles(fileList) {
+        const files = Array.from(fileList || []).filter((f) => f.name.toLowerCase().endsWith('.json'));
+        if (!files.length) {
+          el.statusText.textContent = 'Tidak ada file .json ditemukan di folder yang dipilih. Coba pilih folder "surah" atau "data".';
+          showToast('Tidak ada file .json yang dipilih.');
+          return;
+        }
+
+        el.statusText.textContent = 'Membaca ' + files.length + ' file JSON... mohon tunggu sebentar.';
+        const imported = new Map();
+        const indexMeta = new Map();
+        let parseErrors = 0;
+
+        for (const file of files) {
+          try {
+            const rawText = await readFileText(file);
+            const text = rawText.replace(/^\uFEFF/, '');
+            const json = JSON.parse(text);
+
+            // Daftar surat (array quran.json tanpa isi ayat)
+            if (Array.isArray(json) && json.length && (json[0].number_of_surah || json[0].name_translations) && !Array.isArray(json[0].verses)) {
+              json.forEach((item) => {
+                const sid = Number(item.number_of_surah || item.id);
+                if (sid) {
+                  indexMeta.set(sid, {
+                    name: item.name || ('Surat ' + sid),
+                    meaning: (item.name_translations && item.name_translations.id) || item.meaning_id || '',
+                    type: item.type || item.place || ''
+                  });
+                }
+              });
+              continue;
+            }
+
+            // quran-complete.json (array berisi verses)
+            if (Array.isArray(json)) {
+              json.forEach((entry, idx) => {
+                const norm = normalizeSurahData(entry, idx + 1);
+                if (norm && norm.ayahs.length) imported.set(norm.id, norm);
+              });
+              continue;
+            }
+
+            const numMatch = file.name.match(/(\d+)/);
+            const fallbackId = numMatch ? Number(numMatch[1]) : 0;
+            const norm = normalizeSurahData(json, fallbackId);
+            if (norm && norm.ayahs.length) {
+              imported.set(norm.id, norm);
+            }
+          } catch (err) {
+            parseErrors += 1;
+          }
+        }
+
+        if (!imported.size) {
+          const msg = 'Dari ' + files.length + ' file JSON (gagal parse: ' + parseErrors + '), belum ada isi ayat yang terbaca. Coba pilih langsung file 1.json–114.json di dalam folder "surah".';
+          el.statusText.textContent = msg;
+          showToast('Format belum terbaca — cek pesan di atas.');
+          return;
+        }
+
+        // Lengkapi metadata dari quran.json jika ada
+        imported.forEach((surah, id) => {
+          const meta = indexMeta.get(id);
+          if (meta) {
+            if (meta.name) surah.name = meta.name;
+            if (!surah.meaning && meta.meaning) surah.meaning = meta.meaning;
+            if (!surah.type && meta.type) surah.type = meta.type;
+          }
+        });
+
+        const sorted = Array.from(imported.values()).sort((a, b) => a.id - b.id);
+        applyLoadedSurahs(sorted, 'imported', 'Berhasil menyimpan permanen ' + sorted.length + ' surat (offline) di perangkat ini.');
+        saveSurahsToDB(sorted);
+        el.importModal.classList.remove('open');
+        showToast(sorted.length + ' surat berhasil dimuat & disimpan offline!');
+      }
+
+      const DB_NAME = 'tadabbur_id_offline_db';
+      const DB_STORE = 'surahs';
+
+      function openOfflineDB() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) {
+            reject(new Error('IndexedDB tidak tersedia'));
+            return;
+          }
+          const req = window.indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(DB_STORE)) {
+              db.createObjectStore(DB_STORE, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function saveSurahsToDB(surahs) {
+        try {
+          const db = await openOfflineDB();
+          const tx = db.transaction(DB_STORE, 'readwrite');
+          const store = tx.objectStore(DB_STORE);
+          store.clear();
+          surahs.forEach((s) => store.put(s));
+        } catch (err) {
+          // Abaikan jika IndexedDB dibatasi
+        }
+      }
+
+      async function loadSurahsFromDB() {
+        try {
+          const db = await openOfflineDB();
+          const all = await new Promise((resolve, reject) => {
+            const tx = db.transaction(DB_STORE, 'readonly');
+            const req = tx.objectStore(DB_STORE).getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => reject(req.error);
+          });
+          if (Array.isArray(all) && all.length > BUILTIN_SURAHS.length) {
+            const sorted = all.sort((a, b) => a.id - b.id);
+            applyLoadedSurahs(sorted, 'imported', 'Mode offline penuh: ' + sorted.length + ' surat tersimpan permanen di perangkat ini.');
+            restoreLastRead();
+            renderAll();
+          }
+        } catch (err) {
+          // Gunakan surat bawaan jika IndexedDB kosong/dibatasi
+        }
+      }
+
+      function restoreLastRead() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (saved.activeSurahId && state.surahMap.has(saved.activeSurahId)) {
+            state.activeSurahId = saved.activeSurahId;
+            const s = state.surahMap.get(saved.activeSurahId);
+            state.activeAyahIndex = Math.min(Math.max(0, saved.activeAyahIndex || 0), Math.max(0, s.ayahs.length - 1));
+          }
+        } catch (err) {}
+      }
+
+      function applyLoadedSurahs(sorted, mode, bannerMsg) {
+        state.surahs = sorted;
+        state.surahMap = new Map(sorted.map((s) => [s.id, s]));
+        if (!state.surahMap.has(state.activeSurahId)) {
+          state.activeSurahId = sorted[0].id;
+          state.activeAyahIndex = 0;
+        }
+        state.sourceMode = mode;
+        stopSpeech();
+        const label = sorted.length >= 114 ? 'Offline • 30 Juz (114 Surat)' : 'Offline • ' + sorted.length + ' surat tersimpan';
+        el.sourceSubtitle.textContent = label;
+        el.statusText.textContent = bannerMsg;
+        el.statusBanner.style.borderColor = 'var(--primary)';
+        renderAll();
+      }
+
+      // Speech Synthesis (TTS Bahasa Indonesia)
+      function populateVoices() {
+        if (!('speechSynthesis' in window)) return;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const idVoices = voices.filter((v) => /^id/i.test(v.lang) || /indones/i.test(v.name));
+        const msVoices = voices.filter((v) => !idVoices.includes(v) && (/^ms/i.test(v.lang) || /malay/i.test(v.name)));
+        const otherVoices = voices.filter((v) => !idVoices.includes(v) && !msVoices.includes(v));
+
+        const prev = state.voiceURI;
+        el.voiceSelect.innerHTML = '<option value="">Suara ID (Auto)</option>';
+
+        function addGroup(label, list) {
+          if (!list.length) return;
+          const group = document.createElement('optgroup');
+          group.label = label;
+          list.forEach((v) => {
+            const opt = document.createElement('option');
+            opt.value = v.voiceURI;
+            opt.textContent = v.name.replace(/Microsoft\s+|Google\s+/i, '').slice(0, 28) + ' (' + v.lang + ')';
+            if (v.voiceURI === prev) opt.selected = true;
+            group.appendChild(opt);
+          });
+          el.voiceSelect.appendChild(group);
+        }
+
+        addGroup('Bahasa Indonesia (' + idVoices.length + ')', idVoices);
+        addGroup('Melayu / Serumpun (' + msVoices.length + ')', msVoices);
+        addGroup('Suara Lainnya (' + otherVoices.length + ')', otherVoices);
+      }
+
+      function pickIndonesianVoice() {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        if (state.voiceURI) {
+          const found = voices.find((v) => v.voiceURI === state.voiceURI);
+          if (found) return found;
+        }
+        return voices.find((v) => /^id[-_]?id$/i.test(v.lang))
+          || voices.find((v) => /^id/i.test(v.lang))
+          || null;
+      }
+
+      function stopSpeech() {
+        speechSession += 1;
+        state.isPlaying = false;
+        state.isPaused = false;
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+        updatePlayerUI();
+      }
+
+      function speakCurrentAyah() {
+        const surah = getActiveSurah();
+        const ayah = surah && surah.ayahs[state.activeAyahIndex];
+        if (!ayah) return;
+
+        if (!('speechSynthesis' in window)) {
+          showToast('Browser ini belum mendukung pemutar suara TTS bawaan.');
+          return;
+        }
+
+        speechSession += 1;
+        const mySession = speechSession;
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+
+        state.isPlaying = true;
+        state.isPaused = false;
+        highlightActiveVerse(true);
+        updatePlayerUI();
+        savePrefs();
+
+        const utter = new SpeechSynthesisUtterance(cleanTtsText(ayah.text));
+        utter.lang = 'id-ID';
+        utter.rate = state.speed;
+        utter.pitch = state.pitch;
+        const chosen = pickIndonesianVoice();
+        if (chosen) utter.voice = chosen;
+
+        utter.onend = () => {
+          if (mySession !== speechSession || !state.isPlaying) return;
+
+          if (state.loopMode === 'ayah') {
+            setTimeout(() => {
+              if (mySession === speechSession && state.isPlaying) speakCurrentAyah();
+            }, 350);
+            return;
+          }
+
+          if (state.activeAyahIndex + 1 < surah.ayahs.length) {
+            state.activeAyahIndex += 1;
+            setTimeout(() => {
+              if (mySession === speechSession && state.isPlaying) speakCurrentAyah();
+            }, 280);
+            return;
+          }
+
+          if (state.loopMode === 'surah') {
+            state.activeAyahIndex = 0;
+            setTimeout(() => {
+              if (mySession === speechSession && state.isPlaying) speakCurrentAyah();
+            }, 400);
+            return;
+          }
+
+          if (state.loopMode === 'next_surah') {
+            const currentPos = state.surahs.findIndex((s) => s.id === state.activeSurahId);
+            if (currentPos >= 0 && currentPos + 1 < state.surahs.length) {
+              const nextSurah = state.surahs[currentPos + 1];
+              state.activeSurahId = nextSurah.id;
+              state.activeAyahIndex = 0;
+              renderAll();
+              savePrefs();
+              showToast('Lanjut ke surat: ' + nextSurah.name);
+              setTimeout(() => {
+                if (mySession === speechSession && state.isPlaying) speakCurrentAyah();
+              }, 600);
+              return;
+            }
+          }
+
+          state.isPlaying = false;
+          state.isPaused = false;
+          updatePlayerUI();
+          showToast('Selesai membaca ' + surah.name);
+        };
+
+        utter.onerror = () => {
+          if (mySession !== speechSession) return;
+          state.isPlaying = false;
+          state.isPaused = false;
+          updatePlayerUI();
+        };
+
+        window.speechSynthesis.speak(utter);
+      }
+
+      function togglePlayPause() {
+        if (state.isPlaying && !state.isPaused) {
+          if ('speechSynthesis' in window) {
+            try { window.speechSynthesis.pause(); } catch (e) {}
+          }
+          state.isPaused = true;
+          updatePlayerUI();
+          return;
+        }
+        if (state.isPlaying && state.isPaused) {
+          if ('speechSynthesis' in window) {
+            try { window.speechSynthesis.resume(); } catch (e) {}
+          }
+          state.isPaused = false;
+          updatePlayerUI();
+          return;
+        }
+        speakCurrentAyah();
+      }
+
+      function selectSurah(id, ayahIndex) {
+        if (!state.surahMap.has(id)) return;
+        stopSpeech();
+        state.activeSurahId = id;
+        const surah = getActiveSurah();
+        state.activeAyahIndex = Math.min(Math.max(0, ayahIndex || 0), Math.max(0, surah.ayahs.length - 1));
+        closeDrawer();
+        renderAll();
+        highlightActiveVerse(true);
+        savePrefs();
+      }
+
+      function highlightActiveVerse(shouldScroll) {
+        const cards = el.verseList.querySelectorAll('.verse-card');
+        cards.forEach((card, idx) => {
+          const active = idx === state.activeAyahIndex;
+          card.classList.toggle('active', active);
+          if (active && shouldScroll) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        });
+      }
+
+      function updatePlayerUI() {
+        const surah = getActiveSurah();
+        const total = surah ? surah.ayahs.length : 0;
+        const current = total ? state.activeAyahIndex + 1 : 0;
+        const pct = total ? Math.round((current / total) * 100) : 0;
+
+        el.progressFill.style.width = pct + '%';
+        el.npTitle.textContent = surah ? surah.name + ' (' + surah.meaning + ')' : '-';
+        const statusLabel = state.isPlaying
+          ? (state.isPaused ? 'Dijeda' : 'Sedang membacakan...')
+          : 'Siap diputar';
+        el.npSub.textContent = 'Ayat ' + current + ' dari ' + total + ' • ' + statusLabel;
+
+        if (state.isPlaying && !state.isPaused) {
+          el.playIcon.innerHTML = '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>';
+        } else {
+          el.playIcon.innerHTML = '<polygon points="6 3 20 12 6 21 6 3"/>';
+        }
+
+        const loopText = state.loopMode === 'next_surah' ? 'Lanjut Surat' : (state.loopMode === 'surah' ? 'Ulang: Surat' : (state.loopMode === 'ayah' ? 'Ulang: Ayat' : 'Ulang: Off'));
+        el.loopLabel.textContent = loopText;
+        el.loopBtn.classList.toggle('active', state.loopMode !== 'off');
+      }
+
+      function renderSidebar() {
+        el.surahCount.textContent = state.surahs.length;
+        el.bookmarkCount.textContent = state.bookmarks.length;
+        el.tabSurah.classList.toggle('active', state.sidebarTab === 'surah');
+        el.tabBookmark.classList.toggle('active', state.sidebarTab === 'bookmark');
+        el.sidebarList.innerHTML = '';
+
+        const q = state.searchQuery.trim().toLowerCase();
+
+        if (state.sidebarTab === 'bookmark') {
+          const items = state.bookmarks.filter((b) =>
+            !q || b.surahName.toLowerCase().includes(q) || b.text.toLowerCase().includes(q)
+          );
+          if (!items.length) {
+            el.sidebarList.innerHTML = '<div class="empty-state">Belum ada ayat yang ditandai. Klik ikon pita di ayat untuk menyimpan.</div>';
+            return;
+          }
+          items.forEach((b) => {
+            const btn = document.createElement('button');
+            btn.className = 'bookmark-item';
+            btn.innerHTML =
+              '<div class="bookmark-top"><span>' + escapeHtml(b.surahName) + ' : ' + b.ayahNumber + '</span><span>Buka</span></div>' +
+              '<div class="bookmark-snippet">' + escapeHtml(b.text) + '</div>';
+            btn.addEventListener('click', () => {
+              if (!state.surahMap.has(b.surahId)) {
+                showToast('Impor data 114 surat untuk membuka surat ini.');
+                return;
+              }
+              const s = state.surahMap.get(b.surahId);
+              const idx = Math.max(0, s.ayahs.findIndex((a) => a.number === b.ayahNumber));
+              selectSurah(b.surahId, idx);
+            });
+            el.sidebarList.appendChild(btn);
+          });
+          return;
+        }
+
+        const filtered = state.surahs.filter((s) =>
+          !q ||
+          s.name.toLowerCase().includes(q) ||
+          s.meaning.toLowerCase().includes(q) ||
+          String(s.id) === q
+        );
+
+        if (!filtered.length) {
+          el.sidebarList.innerHTML = '<div class="empty-state">Surat tidak ditemukan.</div>';
+          return;
+        }
+
+        filtered.forEach((s) => {
+          const btn = document.createElement('button');
+          btn.className = 'surah-item' + (s.id === state.activeSurahId ? ' active' : '');
+          btn.innerHTML =
+            '<div class="surah-num">' + s.id + '</div>' +
+            '<div class="surah-meta">' +
+              '<div class="title">' + escapeHtml(s.name) + '</div>' +
+              '<div class="sub">' + escapeHtml(s.meaning || (s.ayahs.length + ' ayat')) + ' • ' + s.ayahs.length + ' ayat</div>' +
+            '</div>';
+          btn.addEventListener('click', () => selectSurah(s.id, 0));
+          el.sidebarList.appendChild(btn);
+        });
+      }
+
+      function renderVerses() {
+        const surah = getActiveSurah();
+        if (!surah) return;
+
+        el.heroName.textContent = surah.name;
+        el.heroMeaning.textContent = surah.meaning || 'Terjemahan Bahasa Indonesia';
+        el.heroNumber.textContent = 'Surat ke-' + surah.id;
+        el.heroType.textContent = surah.type || 'Al-Qur\'an';
+        el.heroTotal.textContent = surah.ayahs.length + ' Ayat';
+
+        el.verseList.innerHTML = '';
+        surah.ayahs.forEach((ayah, idx) => {
+          const saved = isBookmarked(surah.id, ayah.number);
+          const card = document.createElement('article');
+          card.className = 'verse-card' + (idx === state.activeAyahIndex ? ' active' : '');
+          card.innerHTML =
+            '<div class="verse-top">' +
+              '<span class="verse-badge">Ayat ' + ayah.number + '</span>' +
+              '<div class="verse-actions">' +
+                '<button class="play-verse-btn" title="Putar ayat ini" aria-label="Putar ayat ' + ayah.number + '">' +
+                  '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>' +
+                '</button>' +
+                '<button class="bm-btn' + (saved ? ' bookmarked' : '') + '" title="Simpan bookmark" aria-label="Bookmark ayat ' + ayah.number + '">' +
+                  '<svg width="16" height="16" viewBox="0 0 24 24" fill="' + (saved ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>' +
+                '</button>' +
+              '</div>' +
+            '</div>' +
+            '<p class="verse-text">' + escapeHtml(ayah.text) + '</p>';
+
+          card.querySelector('.play-verse-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.activeAyahIndex = idx;
+            speakCurrentAyah();
+          });
+
+          card.querySelector('.bm-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleBookmark(surah.id, ayah.number, ayah.text);
+          });
+
+          card.addEventListener('click', () => {
+            state.activeAyahIndex = idx;
+            speakCurrentAyah();
+          });
+
+          el.verseList.appendChild(card);
+        });
+      }
+
+      function renderAll() {
+        renderSidebar();
+        renderVerses();
+        updatePlayerUI();
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function openDrawer() {
+        el.sidebar.classList.add('open');
+        el.drawerBackdrop.classList.add('open');
+      }
+
+      function closeDrawer() {
+        el.sidebar.classList.remove('open');
+        el.drawerBackdrop.classList.remove('open');
+      }
+
+      // Event Listeners
+      el.menuToggleBtn.addEventListener('click', openDrawer);
+      el.drawerBackdrop.addEventListener('click', closeDrawer);
+
+      el.searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderSidebar();
+      });
+
+      el.tabSurah.addEventListener('click', () => {
+        state.sidebarTab = 'surah';
+        renderSidebar();
+      });
+
+      el.tabBookmark.addEventListener('click', () => {
+        state.sidebarTab = 'bookmark';
+        renderSidebar();
+      });
+
+      el.heroPlayBtn.addEventListener('click', () => {
+        state.activeAyahIndex = 0;
+        speakCurrentAyah();
+      });
+
+      el.playPauseBtn.addEventListener('click', togglePlayPause);
+
+      el.prevBtn.addEventListener('click', () => {
+        if (state.activeAyahIndex > 0) {
+          state.activeAyahIndex -= 1;
+          if (state.isPlaying) {
+            speakCurrentAyah();
+          } else {
+            highlightActiveVerse(true);
+            updatePlayerUI();
+          }
+        }
+      });
+
+      el.nextBtn.addEventListener('click', () => {
+        const surah = getActiveSurah();
+        if (surah && state.activeAyahIndex + 1 < surah.ayahs.length) {
+          state.activeAyahIndex += 1;
+          if (state.isPlaying) {
+            speakCurrentAyah();
+          } else {
+            highlightActiveVerse(true);
+            updatePlayerUI();
+          }
+        }
+      });
+
+      el.stopBtn.addEventListener('click', stopSpeech);
+
+      el.loopBtn.addEventListener('click', () => {
+        const order = ['next_surah', 'surah', 'ayah', 'off'];
+        const next = order[(order.indexOf(state.loopMode) + 1) % order.length];
+        state.loopMode = next;
+        updatePlayerUI();
+        savePrefs();
+        const labels = {
+          next_surah: 'Otomatis lanjut ke surat berikutnya',
+          surah: 'Mengulang 1 surat',
+          ayah: 'Mengulang 1 ayat',
+          off: 'Berhenti di akhir surat'
+        };
+        showToast(labels[next]);
+      });
+
+      el.speedSelect.addEventListener('change', (e) => {
+        state.speed = parseFloat(e.target.value) || 1;
+        savePrefs();
+        if (state.isPlaying && !state.isPaused) speakCurrentAyah();
+      });
+
+      el.pitchSelect.addEventListener('change', (e) => {
+        state.pitch = parseFloat(e.target.value) || 1;
+        savePrefs();
+        if (state.isPlaying && !state.isPaused) speakCurrentAyah();
+      });
+
+      el.voiceSelect.addEventListener('change', (e) => {
+        state.voiceURI = e.target.value;
+        savePrefs();
+        if (state.isPlaying && !state.isPaused) speakCurrentAyah();
+      });
+
+      el.fontDownBtn.addEventListener('click', () => {
+        state.fontSize = Math.max(0.95, state.fontSize - 0.1);
+        applyFontSize();
+        savePrefs();
+      });
+
+      el.fontUpBtn.addEventListener('click', () => {
+        state.fontSize = Math.min(1.65, state.fontSize + 0.1);
+        applyFontSize();
+        savePrefs();
+      });
+
+      el.themeToggleBtn.addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme();
+        savePrefs();
+      });
+
+      el.openImportBtn.addEventListener('click', () => el.importModal.classList.add('open'));
+      el.bannerImportBtn.addEventListener('click', () => el.importModal.classList.add('open'));
+      el.closeImportBtn.addEventListener('click', () => el.importModal.classList.remove('open'));
+      el.importModal.addEventListener('click', (e) => {
+        if (e.target === el.importModal) el.importModal.classList.remove('open');
+      });
+
+      el.folderInput.addEventListener('change', (e) => {
+        const files = e.target.files;
+        handleImportedFiles(files);
+        e.target.value = '';
+      });
+      el.fileInput.addEventListener('change', (e) => {
+        const files = e.target.files;
+        handleImportedFiles(files);
+        e.target.value = '';
+      });
+
+      // Init
+      loadPrefs();
+      el.speedSelect.value = String(state.speed);
+      el.pitchSelect.value = String(state.pitch);
+      applyTheme();
+      applyFontSize();
+      populateVoices();
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = populateVoices;
+      }
+      renderAll();
+      loadSurahsFromDB();
+
+      // Aktifkan mode aplikasi offline (PWA) saat dibuka lewat HTTPS / localhost
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
