@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tadabbur-id-v3';
+const CACHE_NAME = 'tadabbur-id-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
