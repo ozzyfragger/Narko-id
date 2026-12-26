@@ -1919,8 +1919,23 @@
             return;
           } catch (err) {
             if (mySession !== speechSession || !state.isPlaying) return;
-            showToast('Mode AI Studio gagal/offline — beralih ke suara perangkat.');
-            speakOfflineFallback(mySession, surah, ayah);
+            const errMsg = String((err && err.message) || '');
+            // Jika terkena limit API (429), tunggu sebentar & ulangi dengan suara Gemini agar TIDAK berganti jadi 2 orang!
+            if (errMsg.includes('429')) {
+              el.npSub.textContent = 'Ayat ' + (state.activeAyahIndex + 1) + ' • Menunggu kuota AI Studio (8 dtk)...';
+              showToast('Batas request gratis AI Studio tercapai — jeda 8 detik lalu lanjut suara yang sama.');
+              setTimeout(() => {
+                if (mySession === speechSession && state.isPlaying && !state.isPaused) {
+                  speakCurrentAyah();
+                }
+              }, 8000);
+              return;
+            }
+            // Jika offline total, berhenti & beri tahu jelas tanpa mencampur suara perangkat
+            state.isPlaying = false;
+            state.isPaused = false;
+            updatePlayerUI();
+            showToast('Suara AI Studio belum bisa diputar (' + (errMsg || 'cek koneksi / API Key') + ').');
             return;
           }
         }
